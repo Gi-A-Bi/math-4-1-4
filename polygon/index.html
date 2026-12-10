@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="점을 이어 다각형을 그리고 이동, 회전, 뒤집기하여 자유롭게 작품을 만드는 4학년 수학 활동 도구입니다."><meta name="color-scheme" content="light dark"><title>다각형 공작소 | 4학년 수학</title><style>html{color-scheme:light dark}body{margin:0;padding:14px;background:light-dark(#e8eef8,#101b28)}#polygon-studio{max-width:1440px;margin:auto}@media(max-width:680px){body{padding:5px}}@media print{#polygon-studio aside,#polygon-studio header,#polygon-studio footer,#polygon-studio .selection,#polygon-studio .modebar{display:none}#polygon-studio .workspace{display:block}}</style></head><body>
+<style id="polygon-style">
+#polygon-studio{color-scheme:light dark;--paper:light-dark(#f3f6fc,#172333);--panel:light-dark(#ffffff,#213146);--ink:light-dark(#21354d,#f1f5fc);--muted:light-dark(#56677e,#becbde);--line:light-dark(#d9e2ee,#42526a);--accent:light-dark(#185fcd,#91bbff);--active:light-dark(#e9f1ff,#263f63);font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:16px;line-height:1.5;background:var(--paper);color:var(--ink);border-radius:18px;overflow:hidden;width:100%;box-sizing:border-box}
+#polygon-studio *{box-sizing:border-box}
+#polygon-studio [hidden]{display:none!important}
+#polygon-studio button,#polygon-studio input,#polygon-studio select,#polygon-studio a{font:inherit}
+#polygon-studio button,#polygon-studio .download{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;text-decoration:none}
+#polygon-studio button:hover:enabled,#polygon-studio .download:hover{border-color:var(--accent);background:var(--active)}
+#polygon-studio button[aria-pressed="true"]{border-color:var(--accent);background:var(--active);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);font-weight:700}
+#polygon-studio button:disabled{opacity:.42}
+#polygon-studio .primary{background:var(--accent);color:light-dark(white,#142842);border-color:var(--accent);font-weight:700}
+#polygon-studio .primary:hover:enabled{color:var(--accent)}
+#polygon-studio button:focus-visible,#polygon-studio input:focus-visible,#polygon-studio select:focus-visible,#polygon-studio a:focus-visible{outline:3px solid #eeb63f;outline-offset:3px}
+#polygon-studio header{padding:20px 20px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#polygon-studio h2{font-size:24px;margin:0;letter-spacing:-.7px}
+#polygon-studio .eyebrow{font-size:14px;color:var(--muted);margin-bottom:3px}
+#polygon-studio .top-actions,#polygon-studio .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#polygon-studio .workspace{display:grid;grid-template-columns:174px minmax(0,1fr);gap:14px;padding:0 16px 16px}
+#polygon-studio aside{display:flex;flex-direction:column;gap:14px}
+#polygon-studio .group-label{font-size:14px;color:var(--muted);margin:0 0 7px;font-weight:600}
+#polygon-studio .presets{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#polygon-studio .shape-button{flex-direction:column;gap:3px;padding:8px 3px;font-size:14px;min-height:70px}
+#polygon-studio .shape-button svg{width:38px;height:27px;overflow:visible}
+#polygon-studio .shape-button polygon{fill:var(--active);stroke:var(--accent);stroke-width:2}
+#polygon-studio .tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#polygon-studio .tools button{font-size:14px;padding:7px 5px}
+#polygon-studio #palette{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#polygon-studio #palette .swatch{padding:0;border:2px solid var(--panel);min-height:34px;border-radius:9px;box-shadow:0 0 0 1px var(--line)}
+#polygon-studio #palette .swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent)}
+#polygon-studio main{min-width:0}
+#polygon-studio input[type=text],#polygon-studio select{border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px;background:var(--panel);color:var(--ink);width:100%;min-width:0}
+#polygon-studio select{appearance:none;padding-right:25px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+#polygon-studio .info{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+#polygon-studio label{font-size:14px}
+#polygon-studio .board-wrap{position:relative;background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#polygon-studio #board{display:block;width:100%;height:clamp(320px,47vw,600px);touch-action:none;user-select:none}
+#polygon-studio #board polygon[data-id]{cursor:grab}
+#polygon-studio #board circle[data-vertex]{cursor:move}
+#polygon-studio #empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;pointer-events:none;color:#6a7f95;padding:24px}
+#polygon-studio #empty strong{font-size:21px;color:#395470}
+#polygon-studio #empty span{font-size:15px}
+#polygon-studio .modebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+#polygon-studio .statusbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;padding:10px 1px;color:var(--muted)}
+#polygon-studio .selection{background:var(--panel);padding:12px;border-radius:12px;margin-top:4px}
+#polygon-studio .selection .tools{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:10px}
+#polygon-studio .selection .tools button{min-height:42px}
+#polygon-studio #selected-label{font-weight:600;font-size:15px}
+#polygon-studio .checks{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+#polygon-studio .checks label{display:flex;align-items:center;gap:5px;min-height:36px}
+#polygon-studio input[type=checkbox]{width:18px;height:18px}
+#polygon-studio #status{font-size:15px;min-height:25px;margin:12px 0 0;color:var(--accent)}
+#polygon-studio footer{border-top:1px solid var(--line);padding:14px 18px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#polygon-studio footer button{font-size:14px}
+#polygon-studio #save-state{font-size:14px;color:var(--muted);flex:1 1 180px}
+#polygon-studio #help-panel,#polygon-studio #confirm-clear,#polygon-studio #preview-panel{margin:0 16px 16px;padding:16px;background:var(--panel);border-radius:12px}
+#polygon-studio #help-panel p{margin:5px 0 12px}
+#polygon-studio #help-panel ol{margin:0;padding-left:25px}
+#polygon-studio #art-preview{display:block;width:100%;height:auto;background:white;margin:12px 0}
+#polygon-studio .task{margin-top:14px}
+#polygon-studio #task-text{font-size:14px;margin-top:7px;color:var(--muted)}
+#polygon-studio .custom{margin-top:9px;display:flex;gap:8px;align-items:center}
+#polygon-studio input[type=color]{width:45px;height:36px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:3px}
+@media(max-width:680px){#polygon-studio .workspace{grid-template-columns:1fr}#polygon-studio aside{display:grid;grid-template-columns:1fr 1fr;gap:12px}#polygon-studio .presets{grid-template-columns:repeat(3,1fr)}#polygon-studio .shape-button{min-height:60px}#polygon-studio aside .task{grid-column:1/-1;margin-top:0}#polygon-studio #palette{grid-template-columns:repeat(4,1fr)}#polygon-studio .selection .tools{grid-template-columns:repeat(3,minmax(0,1fr))}#polygon-studio #board{height:350px}#polygon-studio header{padding:16px}#polygon-studio .top-actions button{font-size:14px}}
+@media(max-width:400px){#polygon-studio aside{grid-template-columns:1fr}#polygon-studio .presets{grid-template-columns:repeat(5,minmax(0,1fr))}#polygon-studio .shape-button{font-size:13px}#polygon-studio #palette{grid-template-columns:repeat(8,1fr)}#polygon-studio #palette .swatch{min-height:35px}#polygon-studio .info{grid-template-columns:1fr}#polygon-studio #board{height:300px}#polygon-studio h2{font-size:22px}}
+</style>
+<div id="polygon-studio">
+<header><div><div class="eyebrow">4학년 수학 · 다각형으로 모양 만들기</div><h2>다각형 공작소</h2></div><div class="top-actions"><button id="help" type="button">사용 방법</button><button id="program" type="button">프로그램 내려받기</button></div></header>
+<div id="help-panel" hidden><strong>나만의 모양을 만들어요</strong><ol><li><b>다각형 그리기</b>를 누르고 도화지에 점을 찍어요. 처음 점을 다시 누르거나 <b>완성</b>을 누르면 도형이 생겨요.</li><li>준비된 도형을 눌러 꺼내 써도 좋아요.</li><li>도형을 끌어 옮기고 색, 크기, 방향을 바꿔요. <b>꼭짓점 바꾸기</b>를 누르면 흰 점을 끌 수 있어요.</li><li><b>그림 저장</b>으로 완성작을, <b>작품 파일 저장</b>으로 이어 만들 작품을 보관해요.</li></ol><p>키보드: Enter 완성 · Esc 그리기 취소 · Delete 선택 도형 지우기 · 방향키 이동 · Ctrl/Cmd+Z 되돌리기</p><p>프로그램 내려받기로 받은 파일은 브라우저에서 열 수 있어요. 학생마다 자신의 작품 파일을 저장해 주세요.</p></div>
+<div class="workspace">
+<aside>
+<section><p class="group-label">준비된 도형</p><div class="presets"><button type="button" class="shape-button" data-shape="triangle"><svg viewBox="0 0 50 38" aria-hidden="true"><polygon points="25,3 48,35 2,35"/></svg><span>삼각형</span></button><button type="button" class="shape-button" data-shape="square"><svg viewBox="0 0 50 38" aria-hidden="true"><polygon points="8,2 42,2 42,36 8,36"/></svg><span>정사각형</span></button><button type="button" class="shape-button" data-shape="rectangle"><svg viewBox="0 0 50 38" aria-hidden="true"><polygon points="1,6 49,6 49,32 1,32"/></svg><span>직사각형</span></button><button type="button" class="shape-button" data-shape="rhombus"><svg viewBox="0 0 50 38" aria-hidden="true"><polygon points="25,1 46,19 25,37 4,19"/></svg><span>마름모</span></button><button type="button" class="shape-button" data-shape="parallelogram"><svg viewBox="0 0 50 38" aria-hidden="true"><polygon points="13,4 49,4 37,34 1,34"/></svg><span>평행사변형</span></button><button type="button" class="shape-button" data-shape="trapezoid"><svg viewBox="0 0 50 38" aria-hidden="true"><polygon points="12,5 38,5 49,34 1,34"/></svg><span>사다리꼴</span></button><button type="button" class="shape-button" data-shape="5"><svg viewBox="0 0 50 38" aria-hidden="true"><polygon points="25,1 48,15 39,37 11,37 2,15"/></svg><span>정오각형</span></button><button type="button" class="shape-button" data-shape="6"><svg viewBox="0 0 50 38" aria-hidden="true"><polygon points="13,2 37,2 49,19 37,36 13,36 1,19"/></svg><span>정육각형</span></button><button type="button" class="shape-button" data-shape="8"><svg viewBox="0 0 50 38" aria-hidden="true"><polygon points="15,1 35,1 49,11 49,27 35,37 15,37 1,27 1,11"/></svg><span>정팔각형</span></button></div></section>
+<section><p class="group-label">색 고르기</p><div id="palette"></div><label class="custom">다른 색 <input id="custom-color" type="color" value="#32b6a0" aria-label="다른 색 고르기"></label><div class="checks"><label><input id="grid" type="checkbox" checked>모눈 보기</label><label><input id="snap" type="checkbox" checked>모눈에 맞추기</label></div></section>
+<section class="task"><label class="group-label" for="task">만들기 아이디어</label><select id="task"><option value="좋아하는 모양을 자유롭게 만들어 보세요.">자유롭게 만들기</option><option value="삼각형과 사각형을 이어 나만의 집이나 마을을 만들어 보세요.">우리 동네</option><option value="도형을 겹치거나 돌려 동물이나 상상 속 생물을 만들어 보세요.">동물 친구</option><option value="한 도형을 복사하고 돌려 반복되는 무늬를 만들어 보세요.">반복 무늬</option><option value="삼각형, 사각형, 오각형을 각각 하나 이상 사용해 만들어 보세요.">세 가지 다각형</option></select><div id="task-text">좋아하는 모양을 자유롭게 만들어 보세요.</div></section>
+</aside>
+<main>
+<div class="info"><label>작품 이름<input id="title" type="text" maxlength="40" placeholder="나의 다각형 작품"></label><label>만든 사람<input id="author" type="text" maxlength="25" placeholder="이름"></label></div>
+<div class="modebar"><button id="draw" type="button" class="primary" aria-pressed="false">다각형 그리기</button><button id="move" type="button" aria-pressed="true">선택하고 옮기기</button><button id="undo" type="button" disabled>되돌리기</button><button id="redo" type="button" disabled>다시 실행</button></div>
+<div id="drawing-tools" class="row" hidden style="margin-bottom:10px"><button id="finish" type="button" class="primary" disabled>완성</button><button id="back-point" type="button">마지막 점 지우기</button><button id="cancel-draw" type="button">그리기 취소</button></div>
+<div class="board-wrap"><svg id="board" viewBox="0 0 1000 700" role="img" aria-label="다각형 도화지. 점을 찍어 그리거나 도형을 끌어서 옮길 수 있습니다."><defs><pattern id="dots-pattern" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="1.2" fill="#b8c9dc"/></pattern></defs><rect width="1000" height="700" fill="white"/><rect id="grid-pattern" width="1000" height="700" fill="url(#dots-pattern)" pointer-events="none"/><g id="pieces"></g><g id="draft" pointer-events="none"></g><g id="handles"></g></svg><div id="empty"><strong>무엇을 만들어 볼까요?</strong><span>점을 이어 직접 그리거나<br>준비된 도형을 꺼내 보세요.</span></div></div>
+<div class="statusbar"><span id="mode-tip"></span><span id="count">다각형 0개</span></div>
+<div class="selection"><div class="row" style="justify-content:space-between"><span id="selected-label">도형을 누르면 선택돼요</span><select id="shape-picker" aria-label="도형 선택" style="width:145px"><option value="">도형 선택</option></select></div><div class="tools"><button id="rot-left" type="button" data-edit>왼쪽 15°</button><button id="rot-right" type="button" data-edit>오른쪽 15°</button><button id="smaller" type="button" data-edit>작게</button><button id="bigger" type="button" data-edit>크게</button><button id="flip" type="button" data-edit>좌우 뒤집기</button><button id="duplicate" type="button" data-edit>복사</button><button id="edit" type="button" data-edit aria-pressed="false">꼭짓점 바꾸기</button><button id="front" type="button" data-edit>맨 앞으로</button><button id="back" type="button" data-edit>맨 뒤로</button><button id="delete" type="button" data-edit>도형 지우기</button></div></div>
+<div id="status" role="status" aria-live="polite">다각형 그리기나 준비된 도형을 눌러 시작해 보세요.</div>
+</main></div>
+<div id="confirm-clear" hidden><p>도형을 모두 지우고 새로 만들까요?</p><div class="row"><button id="keep" type="button">계속 만들기</button><button id="erase" type="button">모두 지우기</button></div></div>
+<div id="preview-panel" hidden><strong>완성한 작품</strong><img id="art-preview" alt="완성한 다각형 작품"><div class="row"><a id="png-download" class="download" download="다각형_작품.png">그림 내려받기</a><button id="close-preview" type="button">닫기</button></div></div>
+<footer><button id="save-image" type="button" class="primary">그림 저장</button><button id="save-file" type="button">작품 파일 저장</button><button id="open-file" type="button">작품 불러오기</button><button id="clear" type="button">새로 만들기</button><span id="save-state">작품 파일로 저장해 보관하세요</span><input id="file" type="file" accept=".json,application/json" hidden></footer>
+</div>
+<script>function polygonGeometry(){
+const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+const area=p=>p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0)/2;
+const on=(a,b,p)=>Math.abs(cross(a,b,p))<1e-6&&p[0]>=Math.min(a[0],b[0])-1e-6&&p[0]<=Math.max(a[0],b[0])+1e-6&&p[1]>=Math.min(a[1],b[1])-1e-6&&p[1]<=Math.max(a[1],b[1])+1e-6;
+const intersect=(a,b,c,d)=>{let x=cross(a,b,c),y=cross(a,b,d),z=cross(c,d,a),w=cross(c,d,b);return (x*y<0&&z*w<0)||on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b)};
+function simplify(p){p=p.map(a=>a.slice());let changed=true;while(changed&&p.length>=3){changed=false;for(let i=0;i<p.length;i++){if(on(p[(i+p.length-1)%p.length],p[(i+1)%p.length],p[i])){p.splice(i,1);changed=true;break}}}return p}
+function valid(p){if(p.length<3||Math.abs(area(p))<10)return false;for(let i=0;i<p.length;i++){if(Math.hypot(p[i][0]-p[(i+1)%p.length][0],p[i][1]-p[(i+1)%p.length][1])<1)return false;for(let j=i+1;j<p.length;j++){if(j===i+1||(i===0&&j===p.length-1))continue;if(intersect(p[i],p[(i+1)%p.length],p[j],p[(j+1)%p.length]))return false}}return true}
+function center(p){let xs=p.map(a=>a[0]),ys=p.map(a=>a[1]);return [(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2]}
+function transform(p,angle=0,scale=1,mirror=1){let c=center(p),r=angle*Math.PI/180;return p.map(a=>{let x=(a[0]-c[0])*scale*mirror,y=(a[1]-c[1])*scale;return [c[0]+x*Math.cos(r)-y*Math.sin(r),c[1]+x*Math.sin(r)+y*Math.cos(r)]})}
+return {cross,area,simplify,valid,center,transform};
+}
+(function polygonStudio(initial){
+"use strict";
+const root=document.getElementById("polygon-studio"),$=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)],svg=$("#board"),layer=$("#pieces"),draftLayer=$("#draft"),handles=$("#handles"),G=polygonGeometry();
+let shapes=[],selected=null,mode="move",draft=[],drag=null,history=[],future=[],color="#32b6a0",grid=true,snap=true,edit=false,id=0;
+const colors=["#32b6a0","#4b8ee8","#8a68dc","#f291b3","#f09b43","#f4cf52","#e96660","#64748b"];
+const clone=x=>JSON.parse(JSON.stringify(x)),current=()=>shapes.find(s=>s.id===selected),ns="http://www.w3.org/2000/svg";
+const el=(tag,attrs={})=>{let e=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);return e};
+const name=n=>({3:"삼각형",4:"사각형",5:"오각형",6:"육각형",7:"칠각형",8:"팔각형",9:"구각형",10:"십각형"}[n]||n+"각형");
+function say(s){$("#status").textContent=s}
+function state(){return {version:1,title:$("#title").value,author:$("#author").value,shapes:clone(shapes),grid,snap}}
+function validate(data){if(!data||data.version!==1||!Array.isArray(data.shapes)||data.shapes.length>100)throw Error("작품 파일을 확인해 주세요.");return data.shapes.map((s,i)=>{if(!Array.isArray(s.p)||s.p.length<3||s.p.length>30||!s.p.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=1000))||!G.valid(s.p)||!/^#[0-9a-f]{6}$/i.test(s.color))throw Error("올바른 다각형 작품 파일이 아니에요.");if(s.p.some(p=>p[1]>700))throw Error("도화지 밖의 도형이 있어요.");return {id:i+1,p:clone(s.p),color:s.color}})}
+function restore(data){const next=validate(data);shapes=next;id=shapes.length+1;selected=null;draft=[];drag=null;mode="move";edit=false;$("#title").value=String(data.title||"").slice(0,40);$("#author").value=String(data.author||"").slice(0,25);grid=data.grid!==false;snap=data.snap!==false;$("#grid").checked=grid;$("#snap").checked=snap;render()}
+function remember(){history.push(JSON.stringify(state()));if(history.length>60)history.shift();future=[]}
+function persist(){try{localStorage.setItem("polygon-studio-v1",JSON.stringify(state()));$("#save-state").textContent="이 브라우저에 임시 보관 중"}catch(e){$("#save-state").textContent="작품 파일로 저장해 보관하세요"}}
+function change(fn){if(drag)return;remember();fn();render();persist()}
+function inside(p){return p.every(a=>a[0]>=8&&a[0]<=992&&a[1]>=8&&a[1]<=692)}
+function fit(p){let xs=p.map(a=>a[0]),ys=p.map(a=>a[1]);let dx=Math.max(0,8-Math.min(...xs))-Math.max(0,Math.max(...xs)-992),dy=Math.max(0,8-Math.min(...ys))-Math.max(0,Math.max(...ys)-692);return p.map(a=>[a[0]+dx,a[1]+dy])}
+function render(){
+layer.replaceChildren();handles.replaceChildren();draftLayer.replaceChildren();
+$("#grid-pattern").style.display=grid?"":"none";
+for(const s of shapes){let poly=el("polygon",{points:s.p.map(p=>p.join(",")).join(" "),fill:s.color,stroke:"#283949","stroke-width":1.7,"stroke-linejoin":"round","vector-effect":"non-scaling-stroke","data-id":s.id});poly.append(el("title"));poly.firstChild.textContent=name(s.p.length);layer.append(poly)}
+const s=current();
+if(s){let outline=el("polygon",{points:s.p.map(p=>p.join(",")).join(" "),fill:"none",stroke:"#195bc1","stroke-width":3,"stroke-dasharray":"7 5","vector-effect":"non-scaling-stroke","pointer-events":"none"});handles.append(outline);if(edit)s.p.forEach((p,i)=>handles.append(el("circle",{cx:p[0],cy:p[1],r:Math.max(8,10*1000/svg.getBoundingClientRect().width),fill:"white",stroke:"#195bc1","stroke-width":2,"data-vertex":i,"vector-effect":"non-scaling-stroke"})))}
+if(draft.length){draftLayer.append(el("polyline",{points:draft.map(p=>p.join(",")).join(" "),fill:draft.length>=3?color:"none","fill-opacity":".2",stroke:color,"stroke-width":3,"stroke-dasharray":"6 4","vector-effect":"non-scaling-stroke"}));draft.forEach((p,i)=>{draftLayer.append(el("circle",{cx:p[0],cy:p[1],r:i===0?12:6,fill:i===0?"#195bc1":color,"vector-effect":"non-scaling-stroke"}));let t=el("text",{x:p[0]+14,y:p[1]-10,fill:"#24364a","font-size":20,"paint-order":"stroke",stroke:"white","stroke-width":4});t.textContent=i+1;draftLayer.append(t)})}
+$("#draw").setAttribute("aria-pressed",mode==="draw");$("#move").setAttribute("aria-pressed",mode==="move");$("#edit").setAttribute("aria-pressed",edit);
+$("#drawing-tools").hidden=mode!=="draw";$("#finish").disabled=draft.length<3;$("#back-point").disabled=!draft.length;
+$$("[data-edit]").forEach(b=>b.disabled=!s||mode==="draw");$("#undo").disabled=!history.length;$("#redo").disabled=!future.length;
+$("#selected-label").textContent=mode==="draw"?"찍은 점 "+draft.length+"개":s?name(s.p.length)+" · 변 "+s.p.length+"개 · 꼭짓점 "+s.p.length+"개":"도형을 누르면 선택돼요";
+$("#count").textContent="다각형 "+shapes.length+"개";
+const picker=$("#shape-picker");picker.replaceChildren();let blank=document.createElement("option");blank.value="";blank.textContent="도형 선택";picker.append(blank);shapes.forEach((s,i)=>{let o=document.createElement("option");o.value=s.id;o.textContent=(i+1)+". "+name(s.p.length);picker.append(o)});picker.value=selected===null?"":String(selected);
+$("#empty").hidden=shapes.length>0||draft.length>0;
+$("#mode-tip").textContent=mode==="draw"?"점을 차례로 찍어요. 처음 점을 다시 누르면 완성!":edit?"흰색 꼭짓점을 끌어 도형을 바꿔요.":"도형을 눌러 선택하고, 끌어서 옮겨요.";
+for(const b of $$("#palette button"))b.setAttribute("aria-pressed",b.dataset.color===(s?s.color:color));
+}
+function add(p){if(shapes.length>=100){say("다각형은 100개까지 만들 수 있어요.");return}change(()=>{id++;shapes.push({id,p:fit(p),color});selected=id;mode="move";edit=false;draft=[]});say(name(p.length)+"을 만들었어요. 끌어서 옮겨 보세요.")}
+function finish(){let p=G.simplify(draft);if(!G.valid(p)){say("선이 서로 교차하지 않게, 넓이가 생기도록 그려 주세요.");return}add(p)}
+function transform(a,sc,m){let s=current();if(!s)return;let next=G.transform(s.p,a,sc,m);if(!inside(next)){say("도화지 안에 들어가도록 도형을 옮기거나 줄여 주세요.");return}if(Math.abs(G.area(next))<80){say("더 작게 만들 수 없어요.");return}change(()=>s.p=next)}
+function point(e){let pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;pt=pt.matrixTransform(svg.getScreenCTM().inverse());let p=[Math.max(8,Math.min(992,pt.x)),Math.max(8,Math.min(692,pt.y))];if(snap)p=p.map(x=>Math.round(x/20)*20);return [Math.max(8,Math.min(992,p[0])),Math.max(8,Math.min(692,p[1]))]}
+svg.addEventListener("pointerdown",e=>{
+if(e.pointerType!=="touch"&&e.button!==0)return;e.preventDefault();let p=point(e);
+if(mode==="draw"){
+if(draft.length>=3&&Math.hypot(p[0]-draft[0][0],p[1]-draft[0][1])<22*1000/svg.getBoundingClientRect().width){finish();return}
+if(draft.some(a=>Math.hypot(a[0]-p[0],a[1]-p[1])<1)){say("다른 곳에 점을 찍어 주세요.");return}
+if(draft.length>=30){say("한 도형은 꼭짓점을 30개까지 사용할 수 있어요.");return}
+draft.push(p);render();say("점 "+draft.length+"개를 찍었어요.");return;
+}
+const vertex=e.target.getAttribute("data-vertex"),shapeId=e.target.getAttribute("data-id");
+if(vertex!==null&&current()){drag={id:e.pointerId,p,original:clone(current().p),vertex:Number(vertex),before:JSON.stringify(state())}}
+else if(shapeId){selected=Number(shapeId);drag={id:e.pointerId,p,original:clone(current().p),vertex:null,before:JSON.stringify(state())};render()}
+else {selected=null;edit=false;render();return}
+svg.setPointerCapture(e.pointerId)
+});
+svg.addEventListener("pointermove",e=>{
+if(!drag||drag.id!==e.pointerId)return;e.preventDefault();let p=point(e),s=current();if(!s)return;
+if(drag.vertex!==null){s.p=clone(drag.original);s.p[drag.vertex]=p}else{let xs=drag.original.map(p=>p[0]),ys=drag.original.map(p=>p[1]);let dx=Math.max(8-Math.min(...xs),Math.min(992-Math.max(...xs),p[0]-drag.p[0])),dy=Math.max(8-Math.min(...ys),Math.min(692-Math.max(...ys),p[1]-drag.p[1]));s.p=drag.original.map(a=>[a[0]+dx,a[1]+dy])}render()
+});
+function endDrag(e){if(!drag||drag.id!==e.pointerId)return;const d=drag,s=current();if(s){let next=G.simplify(s.p);if(!G.valid(next)){s.p=d.original;say("선이 교차하거나 도형이 납작해지면 바꿀 수 없어요.")}else{s.p=next;if(JSON.stringify(state())!==d.before){history.push(d.before);if(history.length>60)history.shift();future=[];persist()}}}drag=null;render()}
+svg.addEventListener("pointerup",endDrag);
+svg.addEventListener("pointercancel",e=>{if(drag&&drag.id===e.pointerId){let s=current();if(s)s.p=drag.original;drag=null;render()}});
+$("#shape-picker").onchange=e=>{mode="move";draft=[];selected=e.target.value?Number(e.target.value):null;render()};
+$("#draw").onclick=()=>{mode="draw";selected=null;edit=false;draft=[];render();say("도화지에 점을 3개 이상 찍어 주세요.")};
+$("#move").onclick=()=>{mode="move";draft=[];edit=false;render();say("도형을 끌어서 움직여 보세요.")};
+$("#finish").onclick=finish;$("#back-point").onclick=()=>{draft.pop();render()};$("#cancel-draw").onclick=()=>{draft=[];mode="move";render()};
+const presets={triangle:[[0,-75],[80,65],[-80,65]],square:[[-65,-65],[65,-65],[65,65],[-65,65]],rectangle:[[-100,-55],[100,-55],[100,55],[-100,55]],rhombus:[[0,-80],[65,0],[0,80],[-65,0]],parallelogram:[[-65,-55],[100,-55],[65,55],[-100,55]],trapezoid:[[-55,-55],[55,-55],[100,55],[-100,55]]};
+$$("[data-shape]").forEach(b=>b.onclick=()=>{let p=presets[b.dataset.shape];if(!p){let n=Number(b.dataset.shape);p=Array.from({length:n},(_,i)=>{let t=-Math.PI/2+i*Math.PI*2/n;return [Math.cos(t)*85,Math.sin(t)*85]})}let offset=(shapes.length%6)*22;add(p.map(a=>[a[0]+360+offset,a[1]+270+offset]))});
+$("#palette").replaceChildren();
+colors.forEach((c,i)=>{let b=document.createElement("button");b.type="button";b.className="swatch";b.style.background=c;b.dataset.color=c;b.setAttribute("aria-label",["초록","파랑","보라","분홍","주황","노랑","빨강","회색"][i]);b.onclick=()=>{color=c;$("#custom-color").value=c;if(current())change(()=>current().color=c);else render()};$("#palette").append(b)});
+$("#custom-color").onchange=e=>{color=e.target.value;if(current())change(()=>current().color=color);else render()};
+$("#rot-left").onclick=()=>transform(-15,1,1);$("#rot-right").onclick=()=>transform(15,1,1);$("#smaller").onclick=()=>transform(0,.85,1);$("#bigger").onclick=()=>transform(0,1.15,1);$("#flip").onclick=()=>transform(0,1,-1);
+$("#edit").onclick=()=>{edit=!edit;render()};
+$("#duplicate").onclick=()=>{let s=current();if(!s||shapes.length>=100)return;let p=fit(s.p.map(a=>[a[0]+25,a[1]+25]));change(()=>{id++;shapes.push({id,p,color:s.color});selected=id})};
+$("#delete").onclick=()=>{if(current())change(()=>{shapes=shapes.filter(s=>s.id!==selected);selected=null})};
+$("#front").onclick=()=>{let s=current();if(s)change(()=>{shapes=shapes.filter(x=>x!==s);shapes.push(s)})};
+$("#back").onclick=()=>{let s=current();if(s)change(()=>{shapes=shapes.filter(x=>x!==s);shapes.unshift(s)})};
+$("#undo").onclick=()=>{if(!history.length)return;future.push(JSON.stringify(state()));restore(JSON.parse(history.pop()));persist();render();say("한 단계 되돌렸어요.")};
+$("#redo").onclick=()=>{if(!future.length)return;history.push(JSON.stringify(state()));restore(JSON.parse(future.pop()));persist();render();say("다시 실행했어요.")};
+$("#grid").onchange=e=>{grid=e.target.checked;render();persist()};$("#snap").onchange=e=>{snap=e.target.checked;persist()};
+$("#title").onchange=persist;$("#author").onchange=persist;
+$("#clear").onclick=()=>{$("#confirm-clear").hidden=false};
+$("#keep").onclick=()=>{$("#confirm-clear").hidden=true};
+$("#erase").onclick=()=>{$("#confirm-clear").hidden=true;change(()=>{shapes=[];selected=null;draft=[];mode="move";edit=false});say("새 도화지가 준비됐어요. 되돌리기로 복구할 수 있어요.")};
+function download(blob,filename){let u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=filename;root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function safeName(){return ($("#title").value.trim()||"나의_다각형_작품").replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").slice(0,40)}
+$("#save-file").onclick=()=>{download(new Blob([JSON.stringify(state(),null,2)],{type:"application/json"}),safeName()+".json");say("작품 파일을 내려받아요. 다음에 불러오기로 이어 만들 수 있어요.")};
+$("#open-file").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{let f=e.target.files[0];if(!f)return;if(f.size>150000){say("150KB 이하의 작품 파일을 선택해 주세요.");return}try{let d=JSON.parse(await f.text());validate(d);remember();restore(d);persist();render();say("작품을 불러왔어요.")}catch(err){say(err.message||"작품 파일을 읽지 못했어요.")}e.target.value=""};
+$("#save-image").onclick=()=>{
+const out=el("svg",{xmlns:ns,width:1600,height:1200,viewBox:"0 0 1000 750"});out.append(el("rect",{width:1000,height:750,fill:"white"}));
+for(const s of shapes)out.append(el("polygon",{points:s.p.map(p=>p.join(",")).join(" "),fill:s.color,stroke:"#283949","stroke-width":1.5,"stroke-linejoin":"round"}));
+let title=el("text",{x:30,y:733,fill:"#24364a","font-size":20,"font-family":"sans-serif"});title.textContent=($("#title").value||"나의 다각형 작품")+($("#author").value?"  |  "+$("#author").value:"");out.append(title);
+const img=new Image(),source=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(out)],{type:"image/svg+xml;charset=utf-8"}));
+img.onload=()=>{try{let canvas=document.createElement("canvas");canvas.width=1600;canvas.height=1200;canvas.getContext("2d").drawImage(img,0,0);const url=canvas.toDataURL("image/png");$("#art-preview").src=url;$("#preview-panel").hidden=false;$("#png-download").href=url;$("#png-download").download=safeName()+".png";say("그림이 준비됐어요. 그림 내려받기를 누르거나 그림을 길게 눌러 저장하세요.")}catch(e){say("그림 저장을 실행하지 못했어요. 작품 파일로 저장해 주세요.")}finally{URL.revokeObjectURL(source)}};
+img.onerror=()=>{URL.revokeObjectURL(source);say("그림을 만들지 못했어요. 작품 파일로 저장해 주세요.")};img.src=source;
+};
+$("#close-preview").onclick=()=>{$("#preview-panel").hidden=true;$("#art-preview").removeAttribute("src")};
+$("#help").onclick=()=>{$("#help-panel").hidden=!$("#help-panel").hidden};
+$("#task").onchange=e=>{$("#task-text").textContent=e.target.value};
+$("#program").onclick=()=>{const copy=root.cloneNode(true);copy.querySelector("#preview-panel").hidden=true;copy.querySelector("#art-preview").removeAttribute("src");copy.querySelector("#confirm-clear").hidden=true;copy.querySelector("#help-panel").hidden=true;const code=polygonGeometry.toString()+"\n("+polygonStudio.toString()+")("+JSON.stringify({version:1,title:"",author:"",shapes:[],grid:true,snap:true}).replace(/</g,"\\u003c")+");";
+const html='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>다각형으로 작품 만들기</title>'+document.getElementById("polygon-style").outerHTML+'</head><body>'+copy.outerHTML+'<script>'+code.replace(/<\/script/gi,"<\\/script")+'</'+'script></body></html>';
+download(new Blob([html],{type:"text/html;charset=utf-8"}),"다각형_작품_만들기.html");say("프로그램을 내려받아요. 파일을 브라우저로 열면 인터넷 없이 사용할 수 있어요.")};
+root.addEventListener("keydown",e=>{if(["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName))return;if(e.key==="Escape"){$("#move").click();return}if(e.key==="Enter"&&mode==="draw"){e.preventDefault();finish()}if(e.key==="Backspace"&&mode==="draw"){e.preventDefault();draft.pop();render()}if(e.key==="Delete"&&current()){e.preventDefault();$("#delete").click()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();(e.shiftKey?$("#redo"):$("#undo")).click()}if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)&&current()&&mode==="move"){e.preventDefault();let s=current(),step=e.shiftKey?20:5,dx=e.key==="ArrowLeft"?-step:e.key==="ArrowRight"?step:0,dy=e.key==="ArrowUp"?-step:e.key==="ArrowDown"?step:0,next=s.p.map(p=>[p[0]+dx,p[1]+dy]);if(inside(next))change(()=>s.p=next)}});
+try{if(initial)restore(initial);else {const saved=localStorage.getItem("polygon-studio-v1");if(saved){restore(JSON.parse(saved));say("이 브라우저에 보관한 작품을 불러왔어요.")}}}catch(e){say("다각형 그리기나 준비된 도형을 눌러 시작해 보세요.")}
+render();
+})();</script>
+</body></html>
